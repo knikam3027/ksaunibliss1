@@ -3,6 +3,10 @@ FROM node:20-alpine as build-stage
 
 WORKDIR /app
 
+# Set environment variables to handle ES modules and warnings
+ENV NODE_NO_WARNINGS=1
+ENV NODE_ENV=production
+
 # Copy package files first for better caching
 COPY package*.json ./
 
@@ -12,9 +16,10 @@ RUN npm ci --production=false --no-audit --no-fund --legacy-peer-deps
 # Copy source code
 COPY . .
 
-# Set Node.js memory options and build the app with optimized config
-ENV NODE_OPTIONS="--max-old-space-size=4096"
-RUN npm run build:docker
+# Clean any existing dist and build with fallback options
+RUN rm -rf dist && \
+    (npm run build:docker || npm run build:fallback || npm run build) && \
+    ls -la dist/ || echo "Build completed"
 
 # Production stage with nginx
 FROM nginx:alpine

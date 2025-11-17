@@ -24,6 +24,13 @@ export default defineConfig({
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
         assetFileNames: 'assets/[ext]/[name]-[hash][extname]'
+      },
+      onwarn(warning, warn) {
+        // Suppress specific warnings that can cause build failures
+        if (warning.code === 'MODULE_LEVEL_DIRECTIVE') {
+          return;
+        }
+        warn(warning);
       }
     },
     chunkSizeWarningLimit: 1500,
